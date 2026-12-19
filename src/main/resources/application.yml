@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: tickethub
+  datasource:
+    url: jdbc:postgresql://localhost:5433/tickethub
+    username: tickethub
+    password: tickethub
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
