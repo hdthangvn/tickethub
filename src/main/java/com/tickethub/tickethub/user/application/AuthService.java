@@ -2,11 +2,10 @@ package com.tickethub.tickethub.user.application;
 
 import com.tickethub.tickethub.user.domain.User;
 import com.tickethub.tickethub.user.infrastructure.UserRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
+import com.tickethub.tickethub.shared.error.ApiException;
 
 @Service
 public class AuthService {
@@ -26,7 +25,7 @@ public class AuthService {
         String normalizedEmail = email.trim().toLowerCase();
         if (userRepository.existsByEmail(normalizedEmail)) {
             // Tạm dùng ResponseStatusException, phần 1.6 sẽ đổi sang lỗi riêng của dự án
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email đã được sử dụng");
+            throw ApiException.conflict("EMAIL_ALREADY_USED", "Email đã được sử dụng");
         }
         User user = User.register(normalizedEmail, passwordEncoder.encode(rawPassword), fullName);
         return userRepository.save(user);
@@ -37,8 +36,8 @@ public class AuthService {
         String normalizedEmail = email.trim().toLowerCase();
         User user = userRepository.findByEmail(normalizedEmail)
                 .filter(u -> passwordEncoder.matches(rawPassword, u.getPasswordHash()))
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED, "Email hoặc mật khẩu không đúng"));
+                .orElseThrow(() -> ApiException.unauthorized(
+                        "INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng"));
         return jwtService.generateToken(user);
     }
 }
