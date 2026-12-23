@@ -9,3 +9,8 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:o3FhvPNPtNxePZMb0PqG9fji6KsWJKYo9r4Qt6R8Hrc=}
+    expiration: 1h
