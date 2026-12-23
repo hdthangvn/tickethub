@@ -13,10 +13,12 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     @Transactional
@@ -28,5 +30,15 @@ public class AuthService {
         }
         User user = User.register(normalizedEmail, passwordEncoder.encode(rawPassword), fullName);
         return userRepository.save(user);
+    }
+
+    @Transactional(readOnly = true)
+    public String login(String email, String rawPassword) {
+        String normalizedEmail = email.trim().toLowerCase();
+        User user = userRepository.findByEmail(normalizedEmail)
+                .filter(u -> passwordEncoder.matches(rawPassword, u.getPasswordHash()))
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED, "Email hoặc mật khẩu không đúng"));
+        return jwtService.generateToken(user);
     }
 }
