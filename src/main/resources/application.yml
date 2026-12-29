@@ -14,3 +14,9 @@ app:
   jwt:
     secret: ${JWT_SECRET:o3FhvPNPtNxePZMb0PqG9fji6KsWJKYo9r4Qt6R8Hrc=}
     expiration: 1h
+
+springdoc:
+  swagger-ui:
+    tags-sorter: alpha
+    operations-sorter: method
+    persist-authorization: true

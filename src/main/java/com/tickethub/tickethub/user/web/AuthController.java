@@ -6,7 +6,10 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import com.tickethub.tickethub.user.application.JwtService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
+@Tag(name = "Authentication", description = "Register and log in")
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -19,6 +22,7 @@ public class AuthController {
         this.jwtService = jwtService;
     }
 
+    @Operation(summary = "Register a new account (default role: CUSTOMER)")
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponse register(@Valid @RequestBody RegisterRequest request) {
@@ -26,6 +30,7 @@ public class AuthController {
         return UserResponse.from(user);
     }
 
+    @Operation(summary = "Log in and receive a JWT access token")
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest request) {
         String token = authService.login(request.email(), request.password());

@@ -7,7 +7,10 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
+@Tag(name = "Users", description = "Account information and role management")
 @RestController
 @RequestMapping("/api")
 public class UserController {
@@ -18,12 +21,14 @@ public class UserController {
         this.userService = userService;
     }
 
+    @Operation(summary = "Get the current user's profile")
     @GetMapping("/me")
     public UserResponse me(@AuthenticationPrincipal Jwt jwt) {
         Long userId = Long.valueOf(jwt.getSubject());
         return UserResponse.from(userService.getById(userId));
     }
 
+    @Operation(summary = "Change a user's role (ADMIN only)")
     @PatchMapping("/admin/users/{id}/role")
     @PreAuthorize("hasRole('ADMIN')")
     public UserResponse changeRole(@PathVariable Long id,
